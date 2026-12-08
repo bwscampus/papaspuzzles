@@ -6,6 +6,7 @@ import { DataTable, type Column } from '@/components/admin/DataTable';
 import { useAdminData } from '@/components/admin/useAdminData';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Field';
 import { useToast } from '@/context/ToastContext';
@@ -65,6 +66,12 @@ function Batches() {
                     <div>
                         <p className="font-semibold">{b.donorName}</p>
                         <p className="text-xs text-muted">{b.donorEmail}</p>
+                        <p className="text-xs text-muted">ZIP {b.zip ?? 'not given'}</p>
+                        {b.outsideArea && (
+                            <Badge tone="warn" className="mt-1">
+                                Out of district · review
+                            </Badge>
+                        )}
                         <p className="text-xs text-muted">{new Date(b.createdAt).toLocaleDateString()}</p>
                     </div>
                 ),

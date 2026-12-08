@@ -9,7 +9,6 @@ import {
     MIN_PIECES,
     THEMES,
     UPLOAD_URL_PREFIX,
-    isServiceZip,
     normalizeZip,
 } from './constants';
 import type { PuzzleInput, Theme } from './types';
@@ -93,22 +92,11 @@ export function validateDropoffSlot(value: unknown, field = 'dropoffSlot'): stri
     return validateEnum(value, DROPOFF_SLOT_VALUES, field, 'Drop-off time');
 }
 
+/** Any well-formed ZIP. The service area is flagged for the admin, never enforced here. */
 export function validateZip(value: unknown, field = 'zip'): string {
     const zip = typeof value === 'string' ? normalizeZip(value) : null;
     if (zip === null) {
         throw validationError('Please enter a 5-digit ZIP code.', field);
-    }
-    return zip;
-}
-
-/** A well-formed ZIP that is also inside the service area. */
-export function validateServiceZip(value: unknown, field = 'zip'): string {
-    const zip = validateZip(value, field);
-    if (!isServiceZip(zip)) {
-        throw validationError(
-            "Sorry, we're only in Los Angeles right now. You can join the waitlist instead.",
-            field
-        );
     }
     return zip;
 }

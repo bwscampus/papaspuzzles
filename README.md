@@ -120,7 +120,7 @@ Cut-over on the production environment (the only Railway environment; staging wa
 3. Change `DATABASE_URL` to
    `postgresql://app_rw_login:${{APP_DB_PASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}`.
    The redeploy runs migrate (as owner, creating the login) and then starts the app as `app_rw_login`.
-4. Check: the site loads, `/api/puzzles` returns 200, sign in and do one write (e.g. join the waitlist).
+4. Check: the site loads, `/api/puzzles` returns 200, sign in and do one write (e.g. submit a donation).
 
 **Rollback:** set `DATABASE_URL` back to `${{Postgres.DATABASE_URL}}`. Nothing else needs undoing.
 

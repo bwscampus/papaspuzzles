@@ -14,12 +14,6 @@ export const SITE = {
 export const SERVICE_AREA = {
     badge: 'In-person puzzle swaps · Los Angeles only',
     reason: "Because swaps happen in person, we're starting with LA.",
-    waitlistCta: 'Not in LA? Join the waitlist',
-    zipHint: 'Swaps happen in person, so we check that you are in our Los Angeles service area.',
-    blockedTitle: "We're not in your area yet",
-    blockedText:
-        "Because swaps happen in person, we're starting with LA. Join the waitlist and we'll email you when Papa's Puzzles comes to you.",
-    waitlistSuccess: "You're on the list. We'll email you when we expand to your area.",
 } as const;
 
 export const CHARITY = {

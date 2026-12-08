@@ -3,12 +3,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { PageShell } from '@/components/PageShell';
 import { PuzzleFormList } from '@/components/PuzzleFormList';
-import { ServiceAreaNotice } from '@/components/ServiceAreaNotice';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
 import { useAuth } from '@/context/AuthContext';
+import { normalizeZip } from '@/lib/constants';
 import { ApiClientError, api, errorMessage } from '@/lib/client/api';
 import {
     applyServerFieldError,
@@ -18,8 +18,6 @@ import {
     type DraftErrors,
     type PuzzleDraft,
 } from '@/lib/client/puzzleDraft';
-import { SERVICE_AREA } from '@/content/site';
-import { isServiceZip, normalizeZip } from '@/lib/constants';
 
 interface Result {
     puzzleCount: number;
@@ -29,9 +27,9 @@ export default function DonatePage() {
     const { user, openAuthDialog } = useAuth();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
+    const [zip, setZip] = useState('');
     const [drafts, setDrafts] = useState<PuzzleDraft[]>(() => [emptyDraft()]);
     const [errors, setErrors] = useState<Record<string, DraftErrors>>({});
-    const [zip, setZip] = useState('');
     const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; zip?: string }>({});
     const [formError, setFormError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -46,12 +44,10 @@ export default function DonatePage() {
     }, [user]);
 
     const normalizedZip = normalizeZip(zip);
-    const outsideArea = normalizedZip !== null && !isServiceZip(normalizedZip);
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
-        // Outside the area the notice below the form explains and offers the waitlist.
-        if (busy || outsideArea) return;
+        if (busy) return;
         setFormError('');
         setFieldErrors({});
 
@@ -160,7 +156,7 @@ export default function DonatePage() {
                             value={zip}
                             onChange={(e) => setZip(e.target.value)}
                             error={fieldErrors.zip}
-                            hint={SERVICE_AREA.zipHint}
+                            hint="Used to plan your in-person swap."
                             inputMode="numeric"
                             autoComplete="postal-code"
                             maxLength={10}
@@ -177,14 +173,11 @@ export default function DonatePage() {
                 {formError && <Alert tone="error">{formError}</Alert>}
 
                 <div className="flex justify-end">
-                    <Button type="submit" size="lg" loading={busy} disabled={outsideArea}>
+                    <Button type="submit" size="lg" loading={busy}>
                         Submit donation
                     </Button>
                 </div>
             </form>
-            {outsideArea && normalizedZip && (
-                <ServiceAreaNotice source="donate" email={email} zip={normalizedZip} />
-            )}
         </PageShell>
     );
 }

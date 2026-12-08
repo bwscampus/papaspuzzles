@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { PageShell } from '@/components/PageShell';
 import { PuzzleFormList } from '@/components/PuzzleFormList';
 import { PuzzlePicker } from '@/components/PuzzlePicker';
-import { ServiceAreaNotice } from '@/components/ServiceAreaNotice';
 import { TraderStatusNotice, type TraderLookup } from '@/components/TraderStatusNotice';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -23,12 +22,10 @@ import {
     type DraftErrors,
     type PuzzleDraft,
 } from '@/lib/client/puzzleDraft';
-import { SERVICE_AREA } from '@/content/site';
 import {
     DROPOFF_SLOTS,
     dropoffSlotLabel,
     isEmail,
-    isServiceZip,
     normalizeEmail,
     normalizeZip,
 } from '@/lib/constants';
@@ -96,10 +93,6 @@ function TradeWizard() {
         });
     }, [requiredGiven]);
 
-    // Derived from the field, not from submit: Continue stays disabled until the status check returns.
-    const normalizedZip = normalizeZip(zip);
-    const outsideArea = normalizedZip !== null && !isServiceZip(normalizedZip);
-
     const pickedPuzzle = useMemo(() => available.find((p) => p.id === selected[0]), [available, selected]);
 
     const refreshStatus = useCallback(async () => {
@@ -114,6 +107,8 @@ function TradeWizard() {
         }
     }, [email]);
 
+    const normalizedZip = normalizeZip(zip);
+
     const goToPuzzles = (e: FormEvent) => {
         e.preventDefault();
         setError('');
@@ -121,8 +116,6 @@ function TradeWizard() {
         if (!name.trim()) return setError('Please enter your name.');
         if (!isEmail(email)) return setError('Please enter a valid email address.');
         if (normalizedZip === null) return setZipError('Please enter a 5-digit ZIP code.');
-        // The notice below the form explains and offers the waitlist.
-        if (outsideArea) return;
         if (lookup.state === 'loading') return setError('Still checking your trader status. One moment.');
         if (lookup.state === 'error')
             return setError('We could not check your trader status. Use "Try again" above.');
@@ -277,7 +270,7 @@ function TradeWizard() {
                                     setZipError('');
                                 }}
                                 error={zipError}
-                                hint={SERVICE_AREA.zipHint}
+                                hint="Used to plan your in-person swap."
                                 inputMode="numeric"
                                 autoComplete="postal-code"
                                 maxLength={10}
@@ -286,14 +279,11 @@ function TradeWizard() {
                         </Card>
                         {error && <Alert tone="error">{error}</Alert>}
                         <div className="flex justify-end">
-                            <Button type="submit" size="lg" disabled={authLoading || !status || outsideArea}>
+                            <Button type="submit" size="lg" disabled={authLoading || !status}>
                                 Continue
                             </Button>
                         </div>
                     </form>
-                    {outsideArea && normalizedZip && (
-                        <ServiceAreaNotice source="trade" email={email} zip={normalizedZip} />
-                    )}
                 </>
             )}
 

@@ -6,7 +6,6 @@ import type {
     THEMES,
     TRADE_STATUSES,
     TRADER_TIERS,
-    WAITLIST_SOURCES,
 } from './constants';
 
 export type Theme = (typeof THEMES)[number];
@@ -16,7 +15,6 @@ export type TradeStatus = (typeof TRADE_STATUSES)[number];
 export type BatchStatus = (typeof BATCH_STATUSES)[number];
 export type RedemptionStatus = (typeof REDEMPTION_STATUSES)[number];
 export type TraderTier = (typeof TRADER_TIERS)[number];
-export type WaitlistSource = (typeof WAITLIST_SOURCES)[number];
 
 /** The one puzzle shape used by donate, trade, and admin inventory forms. */
 export interface PuzzleInput {
@@ -72,6 +70,10 @@ export interface DonationBatchSummary {
     id: string;
     donorName: string;
     donorEmail: string;
+    /** Null for rows from before ZIPs were collected. */
+    zip: string | null;
+    /** True when the ZIP is missing or not in the service area; the admin decides. */
+    outsideArea: boolean;
     status: BatchStatus;
     puzzleCount: number;
     creditsAwarded: number | null;
@@ -88,6 +90,8 @@ export interface TradeSummary {
     id: string;
     traderName: string;
     traderEmail: string;
+    zip: string | null;
+    outsideArea: boolean;
     tier: TraderTier;
     received: PublicPuzzle;
     given: Array<PublicPuzzle & { status: PuzzleStatus }>;
@@ -145,14 +149,6 @@ export interface AdminUser {
     acceptedBatches: number;
     returning: boolean;
     isAdmin: boolean;
-}
-
-export interface WaitlistEntry {
-    id: string;
-    email: string;
-    zip: string;
-    source: WaitlistSource;
-    createdAt: string;
 }
 
 export interface History {

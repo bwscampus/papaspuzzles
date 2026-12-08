@@ -74,42 +74,23 @@ export function isEmail(value: string): boolean {
 
 /**
  * Founder-supplied service area, as 5-digit strings (strings keep leading
- * zeros). Add ZIP codes here to expand it. An empty list means the area is not
- * configured and every well-formed ZIP is accepted.
+ * zeros). It never blocks a submission: ZIPs outside it are flagged for the
+ * admin to accept or reject. An empty list means every ZIP counts as inside.
  */
 export const SERVICE_ZIPS: readonly string[] = [
-    // Westwood
-    '90024',
-    // West Los Angeles
-    '90025',
-    // Brentwood
-    '90049',
-    // Cheviot Hills / Rancho Park
-    '90064',
-    // Mar Vista
-    '90066',
-    // Century City
-    '90067',
-    // West Hollywood
-    '90069',
-    // Bel Air
-    '90077',
-    // Beverly Hills
-    '90209',
-    '90210',
-    '90211',
-    '90212',
-    '90213',
-    // Santa Monica
-    '90401',
-    '90402',
-    '90403',
-    '90404',
-    '90405',
+    '90024', // Westwood
+    '90025', // West Los Angeles
+    '90049', // Brentwood
+    '90064', // Cheviot Hills / Rancho Park
+    '90066', // Mar Vista
+    '90067', // Century City
+    '90069', // West Hollywood
+    '90077', // Bel Air
+    '90209', '90210', '90211', '90212', '90213', // Beverly Hills
+    '90401', '90402', '90403', '90404', '90405', // Santa Monica
 ];
 
 export const ZIP_RE = /^\d{5}(-\d{4})?$/;
-export const WAITLIST_SOURCES = ['trade', 'donate', 'page'] as const;
 
 /** Returns the 5-digit ZIP from "12345" or "12345-6789", or null when malformed. */
 export function normalizeZip(value: string): string | null {
@@ -117,7 +98,9 @@ export function normalizeZip(value: string): string | null {
     return ZIP_RE.test(trimmed) ? trimmed.slice(0, 5) : null;
 }
 
-export function isServiceZip(zip: string, list: readonly string[] = SERVICE_ZIPS): boolean {
+/** True when the ZIP is in the service area. Missing or malformed ZIPs count as outside. */
+export function isServiceZip(zip: string | null, list: readonly string[] = SERVICE_ZIPS): boolean {
+    if (zip === null) return false;
     const normalized = normalizeZip(zip);
     if (normalized === null) return false;
     return list.length === 0 || list.includes(normalized);

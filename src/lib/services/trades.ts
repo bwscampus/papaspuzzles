@@ -2,6 +2,7 @@ import { conflict, notFound, validationError } from '@/lib/api';
 import { iso, query, queryOne, withTransaction, type Queryable } from '@/lib/db';
 import { awardPuzzles, chargeTrade, refundTrade } from '@/lib/credits';
 import { getTraderStatus } from '@/lib/trader';
+import { isServiceZip } from '@/lib/constants';
 import type { PuzzleInput, PuzzleStatus, TradeStatus, TradeSummary, TraderTier } from '@/lib/types';
 import { PUZZLE_COLUMNS, getPuzzlesByIds, toPublicPuzzle, type PuzzleRow } from './puzzles';
 
@@ -9,6 +10,7 @@ interface TradeRow {
     id: string;
     trader_name: string;
     trader_email: string;
+    zip: string | null;
     tier: string;
     received_puzzle_id: string;
     dropoff_date: string;
@@ -20,7 +22,7 @@ interface TradeRow {
 }
 
 const TRADE_COLUMNS =
-    'id, trader_name, trader_email, tier, received_puzzle_id, dropoff_date, dropoff_slot, status, completed_at, cancelled_at, created_at';
+    'id, trader_name, trader_email, zip, tier, received_puzzle_id, dropoff_date, dropoff_slot, status, completed_at, cancelled_at, created_at';
 
 async function toSummaries(rows: TradeRow[], client?: Queryable): Promise<TradeSummary[]> {
     if (rows.length === 0) return [];
@@ -48,6 +50,8 @@ async function toSummaries(rows: TradeRow[], client?: Queryable): Promise<TradeS
             id: t.id,
             traderName: t.trader_name,
             traderEmail: t.trader_email,
+            zip: t.zip,
+            outsideArea: !isServiceZip(t.zip),
             tier: t.tier as TraderTier,
             received: toPublicPuzzle(receivedRow),
             given: (givenByTrade.get(t.id) ?? []).map((p) => ({
