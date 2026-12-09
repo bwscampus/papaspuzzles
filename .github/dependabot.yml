@@ -1,21 +1,17 @@
 # Production Standard OPS-2: weekly dependency updates, all in ONE pull request.
-# The group targets staging, which is where work lands before main. Dependabot reads
-# this file from the default branch (main), so changes here must be merged to main.
 #
 # npm and GitHub Actions join the same multi-ecosystem group, so a week's updates
 # land together and CI runs once over the combined change. Major versions are
 # included, except the coupled Next/ESLint/Tailwind majors held back below. If a
 # bump breaks the build, fix it in the PR or add it to `ignore` on its ecosystem.
 #
-# If the grouped PR falls behind staging, comment `@dependabot rebase` rather than
+# If the grouped PR falls behind main, comment `@dependabot rebase` rather than
 # clicking "Update branch", so package-lock.json is rebuilt instead of text-merged.
 # Security updates still arrive as their own PRs.
 version: 2
 
 multi-ecosystem-groups:
     all-dependencies:
-        # target-branch belongs on the group; Dependabot rejects it on the grouped entries.
-        target-branch: staging
         schedule:
             interval: weekly
 
