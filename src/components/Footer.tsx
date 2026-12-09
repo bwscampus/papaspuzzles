@@ -25,9 +25,6 @@ export function Footer() {
                     <Link href="/faq" className="hover:text-primary-text">
                         FAQ
                     </Link>
-                    <Link href="/waitlist" className="hover:text-primary-text">
-                        Waitlist
-                    </Link>
                     <a href={`mailto:${SITE.contactEmail}`} className="hover:text-primary-text">
                         {SITE.contactEmail}
                     </a>

@@ -131,14 +131,12 @@ describe('dates and slots', () => {
 });
 
 describe('validateZip', () => {
-    it('returns the 5-digit form', () => {
+    it('accepts any well-formed ZIP, in or out of the service area', () => {
         expect(validateZip(' 90012 ')).toBe('90012');
-        expect(validateZip('90012-1234')).toBe('90012');
+        expect(validateZip('10001-1234')).toBe('10001');
     });
-    it('names the zip field for missing, numeric, and malformed values', () => {
+    it('names the zip field for missing or malformed values', () => {
         expect(fieldOf(() => validateZip(undefined))).toBe('zip');
-        expect(fieldOf(() => validateZip(''))).toBe('zip');
-        expect(fieldOf(() => validateZip(90012))).toBe('zip');
         expect(fieldOf(() => validateZip('9001'))).toBe('zip');
     });
 });

@@ -29,6 +29,12 @@ export default function AdminTradesPage() {
                     <div>
                         <p className="font-semibold">{t.traderName}</p>
                         <p className="text-xs text-muted">{t.traderEmail}</p>
+                        <p className="text-xs text-muted">ZIP {t.zip ?? 'not given'}</p>
+                        {t.outsideArea && (
+                            <Badge tone="warn" className="mt-1">
+                                Out of district · review
+                            </Badge>
+                        )}
                         <Badge tone={t.tier === 'new' ? 'accent' : 'success'} className="mt-1">
                             {t.tier === 'new' ? 'New · 2 for 1' : 'Returning · 1 for 1'}
                         </Badge>

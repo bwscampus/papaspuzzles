@@ -1,5 +1,7 @@
 # Papa's Puzzles — Technical Design Document
 
+> **Update (2026-12-07):** The ZIP gate and waitlist were removed. Start a Trade and Donate Now still collect a ZIP code but never block on it; the admin Trades and Donations pages flag a ZIP outside `SERVICE_ZIPS` as "Out of district · review" so the admin accepts or rejects it by hand. The `/waitlist` pages and `/api/waitlist` routes are gone, and the `waitlist` table remains unused. Older sections below describing the gate and waitlist are historical.
+
 Status: Approved 2026-09-04 · Owner: engineering · Product owner: Berkeley Katz (founder) · Date: 2026-09-04
 
 ## 1. Summary

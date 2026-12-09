@@ -1,5 +1,6 @@
 import { conflict, notFound } from '@/lib/api';
 import { awardPuzzles, getCreditBalance } from '@/lib/credits';
+import { isServiceZip } from '@/lib/constants';
 import { iso, query, queryOne, withTransaction, type Queryable } from '@/lib/db';
 import type { AdminDonationBatch, BatchStatus, DonationBatchSummary, PuzzleInput } from '@/lib/types';
 import { PUZZLE_COLUMNS, toAdminPuzzle, type PuzzleRow } from './puzzles';
@@ -9,6 +10,7 @@ interface BatchRow {
     id: string;
     donor_name: string;
     donor_email: string;
+    zip: string | null;
     status: string;
     credits_awarded: number | null;
     was_first_batch: boolean | null;
@@ -18,7 +20,7 @@ interface BatchRow {
 }
 
 const BATCH_SELECT = `
-    select b.id, b.donor_name, b.donor_email, b.status, b.credits_awarded, b.was_first_batch,
+    select b.id, b.donor_name, b.donor_email, b.zip, b.status, b.credits_awarded, b.was_first_batch,
            b.reviewed_at, b.created_at,
            (select count(*)::int from puzzles p where p.donation_batch_id = b.id) as puzzle_count
     from donation_batches b`;
@@ -28,6 +30,8 @@ function toSummary(row: BatchRow): DonationBatchSummary {
         id: row.id,
         donorName: row.donor_name,
         donorEmail: row.donor_email,
+        zip: row.zip,
+        outsideArea: !isServiceZip(row.zip),
         status: row.status as BatchStatus,
         puzzleCount: row.puzzle_count,
         creditsAwarded: row.credits_awarded,

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Check, Gift, MapPin, Search, Repeat } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CHARITY, EASY, SERVICE_AREA, SITE, STEPS } from '@/content/site';
@@ -42,12 +41,6 @@ export default function HomePage() {
                             Donate Now
                         </Button>
                     </div>
-                    <Link
-                        href="/waitlist"
-                        className="mt-4 text-sm font-semibold text-white underline underline-offset-4 drop-shadow-md hover:no-underline"
-                    >
-                        {SERVICE_AREA.waitlistCta}
-                    </Link>
                 </div>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0" aria-hidden="true">
                     <svg

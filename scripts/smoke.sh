@@ -13,7 +13,7 @@ ADMIN_EMAIL=${ADMIN_EMAIL:?set ADMIN_EMAIL to an address listed in ADMIN_EMAILS}
 ADMIN_PASSWORD=${ADMIN_PASSWORD:?set ADMIN_PASSWORD (the admin account is created with it if missing)}
 : "${DATABASE_URL:?set DATABASE_URL to the same database the server uses}"
 RUN=$(date +%s)$RANDOM
-# A ZIP inside the service area (SERVICE_ZIPS in src/lib/constants.ts) and one outside it.
+# A ZIP inside the service area (SERVICE_ZIPS in src/lib/constants.ts) and one outside it (accepted, flagged for admin).
 ZIP=${SMOKE_ZIP:-90049}
 OUT_ZIP=${SMOKE_OUT_ZIP:-10001}
 TMP=$(mktemp -d)
@@ -73,7 +73,6 @@ call GET /api/auth/me "$U"
 check "signed out -> user null" "null" "$(field data.user)"
 call GET /api/auth/me "$TMP/stolen-cookie"
 check "copied cookie revoked by signout" "null" "$(field data.user)"
-check "cross-site write 403" 403 "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/waitlist" -H 'origin: https://evil.example' -H 'content-type: application/json' -d '{}')"
 check "non-JSON body 415" 415 "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/auth/signin" -H 'content-type: text/plain' -d '{"email":"a@b.co","password":"x"}')"
 check "health 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/health")"
 check "health HEAD 200" 200 "$(curl -s -o /dev/null -w '%{http_code}' -I "$BASE/api/health")"
@@ -275,37 +274,15 @@ call DELETE "/api/admin/puzzles/$PZ5" "$A"
 check "delete pending puzzle 200" 200 "$STATUS"
 check "batch with no puzzles left is not pending" "rejected" "$(curl -s -b "$A" "$BASE/api/admin/donation-batches" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const b=JSON.parse(s).data.find(b=>b.id===process.argv[1]);console.log(b?b.status:"")})' "$BATCH5")"
 
-echo "== service area"
+echo "== zip (collected, never blocking)"
 call POST /api/donations "" "{\"name\":\"No Zip\",\"email\":\"$GUEST\",\"puzzles\":[$(P "Smoke Z $RUN" 100 Other)]}"
 check "donation without zip 400" 400 "$STATUS"
 check "zip field reported" "zip" "$(field error.field)"
 call POST /api/trades "" "{\"name\":\"Trader\",\"zip\":\"9001\",\"email\":\"$TRADER\",\"wantedPuzzleId\":\"$WANT2\",\"dropoffDate\":\"2099-01-05\",\"dropoffSlot\":\"10:00\",\"givenPuzzles\":[$(P 'Given Z' 300 Other)]}"
 check "trade with malformed zip 400" 400 "$STATUS"
 check "zip field reported" "zip" "$(field error.field)"
-if [ -n "$OUT_ZIP" ]; then
-    call POST /api/donations "" "{\"name\":\"Far Away\",\"zip\":\"$OUT_ZIP\",\"email\":\"$GUEST\",\"puzzles\":[$(P "Smoke Y $RUN" 100 Other)]}"
-    check "donation outside the area 400" 400 "$STATUS"
-    check "zip field reported" "zip" "$(field error.field)"
-fi
-
-echo "== waitlist"
-WAIT="waitlist-$RUN@example.com"
-call POST /api/waitlist "" "{\"email\":\"$WAIT\",\"zip\":\"10001\",\"source\":\"trade\"}"
-check "join waitlist 201" 201 "$STATUS"
-call POST /api/waitlist "" "{\"email\":\"$WAIT\",\"zip\":\"10002-1234\"}"
-check "join again 201" 201 "$STATUS"
-call POST /api/waitlist "" "{\"email\":\"$WAIT\",\"zip\":\"1000\"}"
-check "bad zip 400" 400 "$STATUS"
-check "zip field reported" "zip" "$(field error.field)"
-call POST /api/waitlist "" "{\"email\":\"nope\",\"zip\":\"10001\"}"
-check "bad email 400" 400 "$STATUS"
-call GET /api/admin/waitlist ""
-check "waitlist without session 401" 401 "$STATUS"
-call GET /api/admin/waitlist "$U"
-check "waitlist as user 403" 403 "$STATUS"
-call GET /api/admin/waitlist "$A"
-check "waitlist as admin 200" 200 "$STATUS"
-check "one row per email, latest zip kept" "1:10002" "$(echo "$BODY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).data.filter(w=>w.email===process.argv[1]);console.log(r.length+":"+(r[0]?r[0].zip:""))})' "$WAIT")"
+call POST /api/donations "" "{\"name\":\"Far Away\",\"zip\":\"$OUT_ZIP\",\"email\":\"$GUEST\",\"puzzles\":[$(P "Smoke Y $RUN" 100 Other)]}"
+check "donation outside the area accepted 201" 201 "$STATUS"
 
 echo
 echo "passed: $PASS  failed: $FAIL"
