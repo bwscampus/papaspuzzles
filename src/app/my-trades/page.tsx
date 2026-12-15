@@ -69,9 +69,7 @@ function HistoryInner() {
                     </p>
                 </div>
                 <p className="max-w-sm text-sm text-muted">
-                    {history.stats.requiredGiven === 1
-                        ? 'You trade one puzzle for one.'
-                        : `Your first trade is ${history.stats.requiredGiven} puzzles for one; after that you trade one for one.`}
+                    Every trade is {history.stats.requiredGiven} of your puzzles for one of ours.
                 </p>
             </Card>
             <section aria-labelledby="trades">

@@ -12,7 +12,7 @@ The overall goal of Papa's Puzzles is to be a nonprofit organization and to be e
 
 For now Papa's Puzzles is **Los Angeles only**, because swaps happen in person. Visitors from elsewhere can join a waitlist (email and ZIP code) so we know where to expand next.
 
-Papa's Puzzles works as a puzzle trading system which trades puzzlers' old puzzles for exciting new ones. New puzzlers trade using two of their puzzles and pick one from the collection. One of the puzzles they give goes to a pre-picked charity. Returning traders have a 1-for-1 trading system. Anyone can also simply donate puzzles and gain credits that they can use to claim puzzles in the future.
+Papa's Puzzles works as a puzzle trading system which trades puzzlers' old puzzles for exciting new ones. Every trade is two of the trader's puzzles for one from the collection. One of the puzzles they give goes to a pre-picked charity. When the owner accepts a trade, the trader is emailed about meeting at the owner's house or a midpoint until the Brentwood Starbucks shelf is ready. The owner gets a text on every trade, donation and signup. Anyone can also simply donate puzzles and gain credits that they can use to claim puzzles in the future.
 
 ## 2. Definitions
 
@@ -21,7 +21,7 @@ Papa's Puzzles works as a puzzle trading system which trades puzzlers' old puzzl
 | **Puzzle**                  | Has a name, piece count, theme, and a photo. Piece count is any whole number and is shown exactly on the card; Explore filters by range (up to 100, 101–300, 301–500, 501–1000, over 1000). Theme is one of Animals, Landscape, Art, Food, Cityscape, Movies, Other. There is **no** condition and **no** easy / medium / hard category. |
 | **Puzzle status**           | `pending review` (submitted, not yet public) → `available` (shown on Explore) → `reserved` (picked in a trade or with credits, hand-off not done yet) → `traded` (handed off in a trade) or `claimed` (handed off for credits). A puzzle can also be `rejected` by the admin. Explore shows only `available` puzzles.                    |
 | **Account**                 | Optional. Email + password. You need an account to use credits and to see My Trades. Everything is tied to your email, so anything you did as a guest shows up once you create an account with the same email.                                                                                                                           |
-| **New vs returning trader** | Decided by your credit balance. Everyone starts at −1. At −1 you are **new**: your first trade is two puzzles for one. At 0 or more you are **returning**: one for one. The site also keeps two counters per email: puzzles added and puzzles taken. Decided from the email, so it works before signing in.                              |
+| **New vs returning trader** | Decided by your credit balance. Everyone starts at −1. Every trade is two puzzles for one regardless of balance (the balance no longer changes the trade rule). The site also keeps two counters per email: puzzles added and puzzles taken. Decided from the email, so it works before signing in.                              |
 | **Credit**                  | One credit claims one available puzzle. Credits never expire.                                                                                                                                                                                                                                                                            |
 
 ## 3. Rules

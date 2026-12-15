@@ -1,6 +1,7 @@
 import { handle, ok, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth';
 import { cancelTrade, completeTrade } from '@/lib/services/trades';
+import { sendTradeAcceptedEmail } from '@/lib/tradeEmails';
 import { validateEnum, validateUuid } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
@@ -16,5 +17,13 @@ export const POST = handle<Ctx>('admin/trades/[id]', async (request, { params })
         'action',
         'Action'
     );
-    return ok(action === 'complete' ? await completeTrade(id) : await cancelTrade(id));
+    if (action === 'cancel') return ok(await cancelTrade(id));
+    const trade = await completeTrade(id);
+    // The trade is already accepted; a failed email must not undo it or show an error.
+    await sendTradeAcceptedEmail({
+        traderName: trade.traderName,
+        traderEmail: trade.traderEmail,
+        puzzleName: trade.received.name,
+    }).catch((error) => console.error('[admin/trades] accepted email failed', error));
+    return ok(trade);
 });

@@ -22,13 +22,7 @@ import {
     type DraftErrors,
     type PuzzleDraft,
 } from '@/lib/client/puzzleDraft';
-import {
-    DROPOFF_SLOTS,
-    dropoffSlotLabel,
-    isEmail,
-    normalizeEmail,
-    normalizeZip,
-} from '@/lib/constants';
+import { DROPOFF_SLOTS, dropoffSlotLabel, isEmail, normalizeEmail, normalizeZip } from '@/lib/constants';
 import type { PublicPuzzle, TraderRequirement } from '@/lib/types';
 
 const STEPS = ['Your info', 'Your puzzles', 'Pick & drop-off'] as const;
@@ -188,10 +182,15 @@ function TradeWizard() {
 
     if (done) {
         return (
-            <PageShell title="Trade requested!" width="narrow">
+            <PageShell title="Your trade is being processed" width="narrow">
                 <Card>
                     <p className="text-lg">
-                        <strong>{pickedPuzzle?.name ?? 'Your puzzle'}</strong> is reserved for you.
+                        Thanks! <strong>{pickedPuzzle?.name ?? 'Your puzzle'}</strong> is reserved for you
+                        while we process your trade.
+                    </p>
+                    <p className="mt-2 text-muted">
+                        You&apos;ll get an email at <strong>{normalizeEmail(email)}</strong> once it&apos;s
+                        accepted, with the details on where to meet.
                     </p>
                     <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
                         <div>
@@ -205,10 +204,6 @@ function TradeWizard() {
                             <dd className="font-semibold">{drafts.map((d) => d.name).join(', ')}</dd>
                         </div>
                     </dl>
-                    <p className="mt-4 text-muted">
-                        Bring your puzzle{drafts.length > 1 ? 's' : ''} at the chosen time and take your new
-                        one home. We will mark the trade complete after the swap.
-                    </p>
                     {!user && (
                         <Alert tone="info" className="mt-6" title="Track your trades">
                             Create an account with <strong>{normalizeEmail(email)}</strong> to see this trade
@@ -258,7 +253,7 @@ function TradeWizard() {
                                 hint={
                                     user
                                         ? 'Using your account email.'
-                                        : 'We use your email to tell new and returning traders apart.'
+                                        : 'We email you when your trade is accepted.'
                                 }
                                 autoComplete="email"
                             />

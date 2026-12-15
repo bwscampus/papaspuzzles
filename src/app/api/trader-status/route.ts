@@ -8,7 +8,7 @@ import { validateEmail } from '@/lib/validate';
 export const dynamic = 'force-dynamic';
 
 /**
- * Public so the trade form can explain 2-for-1 vs 1-for-1 before sign-in. Returns only the trade
+ * Public so the trade form can explain the 2-for-1 rule before sign-in. Returns only the trade
  * rule, never the balance or puzzle counts, so it can't be used to look up someone's activity.
  */
 export const GET = handle('trader-status', async (request) => {
