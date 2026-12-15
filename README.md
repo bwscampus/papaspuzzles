@@ -72,7 +72,7 @@ server). The picked puzzle is reserved immediately. The admin marks the trade co
 Puzzles tab only edits and deletes); each accepted puzzle adds one credit to the submitter's ledger, attached to the puzzle so it can never
 double-count.
 
-**Credits are internal.** The ledger only sets the trade rule (first trade 2-for-1, then 1-for-1); members never
+**Credits are internal.** The ledger only sets the trade rule (every trade is 2-for-1); members never
 see a balance or spend credits. The pick-up flow (`/api/redemptions`) still exists for admins but has no page.
 A donation batch's status follows its puzzles: pending while any is under review, then accepted or rejected.
 

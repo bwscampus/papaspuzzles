@@ -2,6 +2,7 @@ import { handle, ok, readJson, validationError } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { MAX_NAME_LENGTH } from '@/lib/constants';
 import { clientIp, rateLimit } from '@/lib/rateLimit';
+import { sendAdminAlert } from '@/lib/sms';
 import { submitTrade } from '@/lib/services/trades';
 import {
     validateDate,
@@ -36,8 +37,15 @@ export const POST = handle('trades', async (request) => {
         throw validationError('Drop-off date must be today or later.', 'dropoffDate');
     const dropoffSlot = validateDropoffSlot(body.dropoffSlot);
 
-    return ok(
-        await submitTrade({ name, email, zip, wantedPuzzleId, givenPuzzles, dropoffDate, dropoffSlot }),
-        201
-    );
+    const result = await submitTrade({
+        name,
+        email,
+        zip,
+        wantedPuzzleId,
+        givenPuzzles,
+        dropoffDate,
+        dropoffSlot,
+    });
+    await sendAdminAlert('New trade submitted. Check the admin Trades tab.');
+    return ok(result, 201);
 });

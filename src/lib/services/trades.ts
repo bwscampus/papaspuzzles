@@ -85,9 +85,7 @@ export async function submitTrade(input: SubmitTradeInput): Promise<{ tradeId: s
         const status = await getTraderStatus(input.email, client);
         if (input.givenPuzzles.length !== status.requiredGiven) {
             throw validationError(
-                status.requiredGiven === 1
-                    ? 'You trade one puzzle for one.'
-                    : `With ${status.balance} credit${status.balance === -1 || status.balance === 1 ? '' : 's'}, you need to give ${status.requiredGiven} puzzles to take one.`,
+                `Every trade is ${status.requiredGiven} of your puzzles for one of ours.`,
                 'givenPuzzles'
             );
         }
@@ -102,7 +100,8 @@ export async function submitTrade(input: SubmitTradeInput): Promise<{ tradeId: s
             throw conflict('That puzzle was just taken. Please pick another one.');
         }
 
-        const tier: TraderTier = status.returning ? 'returning' : 'new';
+        // Every new trade is 2-for-1. Older trades keep the tier they were created with.
+        const tier: TraderTier = 'new';
         const trade = await queryOne<{ id: string }>(
             `insert into trades (trader_name, trader_email, tier, received_puzzle_id, dropoff_date, dropoff_slot, zip)
              values ($1, $2, $3, $4, $5, $6, $7) returning id`,

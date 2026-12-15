@@ -5,6 +5,7 @@ import { queryOne } from '@/lib/db';
 import { clientIp, rateLimit } from '@/lib/rateLimit';
 import { createSession, hashPassword } from '@/lib/session';
 import { validateEmail, validatePassword, validateString } from '@/lib/validate';
+import { sendAdminAlert } from '@/lib/sms';
 import { sendVerificationEmail } from '@/lib/verification';
 
 export const dynamic = 'force-dynamic';
@@ -34,5 +35,6 @@ export const POST = handle('auth/signup', async (request) => {
     await sendVerificationEmail(request, user).catch((error) =>
         console.error('[auth/signup] verification email failed', error)
     );
+    await sendAdminAlert('New account created.');
     return ok({ user: toUser(user) }, 201);
 });

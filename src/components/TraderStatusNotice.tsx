@@ -14,7 +14,7 @@ export type TraderLookup =
     | { state: 'error'; email: string; message: string };
 
 /**
- * Looks up new-vs-returning status for an email and explains the trade rule.
+ * Looks up the trade rule for an email (always 2-for-1) and explains it.
  * Reports every state change to the parent so it never has to guess a count.
  */
 export function TraderStatusNotice({
@@ -76,13 +76,9 @@ export function TraderStatusNotice({
     }
 
     const { requiredGiven } = lookup.status;
-    return requiredGiven === 1 ? (
-        <Alert tone="success" title="Welcome back!">
-            You trade one puzzle for one.
-        </Alert>
-    ) : (
-        <Alert tone="info" title="First trade?">
-            Your first trade is {requiredGiven} puzzles for one. After that you trade one for one.
+    return (
+        <Alert tone="info" title="How trading works">
+            Every trade is {requiredGiven} of your puzzles for one of ours.
         </Alert>
     );
 }
