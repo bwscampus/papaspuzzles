@@ -22,7 +22,17 @@ export async function sendAdminAlert(message: string): Promise<void> {
             },
             body: new URLSearchParams({ To: to, From: from, Body: `Papa's Puzzles: ${message}` }),
         });
-        if (!res.ok) console.error(`[sms] Twilio returned ${res.status}`);
+        if (!res.ok) {
+            // Twilio explains a rejection in its JSON body (code + message). Log only those two
+            // fields, never the request, so credentials can't end up in the server log.
+            const detail = (await res.json().catch(() => null)) as { code?: number; message?: string } | null;
+            console.error(
+                `[sms] Twilio returned ${res.status}` +
+                    (detail
+                        ? ` (code ${detail.code ?? '?'}: ${String(detail.message ?? '').slice(0, 200)})`
+                        : '')
+            );
+        }
     } catch (error) {
         console.error('[sms] alert failed', error);
     }
