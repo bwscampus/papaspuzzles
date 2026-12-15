@@ -22,7 +22,13 @@ import {
     type DraftErrors,
     type PuzzleDraft,
 } from '@/lib/client/puzzleDraft';
-import { DROPOFF_SLOTS, dropoffSlotLabel, isEmail, normalizeEmail, normalizeZip } from '@/lib/constants';
+import {
+    DROPOFF_SLOTS,
+    dropoffSlotLabel,
+    isEmail,
+    normalizeEmail,
+    normalizeZip,
+} from '@/lib/constants';
 import type { PublicPuzzle, TraderRequirement } from '@/lib/types';
 
 const STEPS = ['Your info', 'Your puzzles', 'Pick & drop-off'] as const;
