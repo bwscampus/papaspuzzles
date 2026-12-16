@@ -2,7 +2,7 @@ import { handle, ok, readJson } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { MAX_NAME_LENGTH } from '@/lib/constants';
 import { clientIp, rateLimit } from '@/lib/rateLimit';
-import { sendAdminAlert } from '@/lib/sms';
+import { notifyAdmin } from '@/lib/alerts';
 import { submitDonation } from '@/lib/services/donations';
 import { validateEmail, validatePuzzleInputs, validateString, validateZip } from '@/lib/validate';
 
@@ -20,6 +20,6 @@ export const POST = handle('donations', async (request) => {
     const puzzles = validatePuzzleInputs(body.puzzles, 'puzzles', { min: 1 });
 
     const result = await submitDonation({ name, email, zip, puzzles });
-    await sendAdminAlert('New donation submitted. Check the admin Donations tab.');
+    await notifyAdmin('New donation submitted. Check the admin Donations tab.');
     return ok(result, 201);
 });
