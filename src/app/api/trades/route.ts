@@ -2,7 +2,7 @@ import { handle, ok, readJson, validationError } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { MAX_NAME_LENGTH } from '@/lib/constants';
 import { clientIp, rateLimit } from '@/lib/rateLimit';
-import { sendAdminAlert } from '@/lib/sms';
+import { notifyAdmin } from '@/lib/alerts';
 import { submitTrade } from '@/lib/services/trades';
 import {
     validateDate,
@@ -46,6 +46,6 @@ export const POST = handle('trades', async (request) => {
         dropoffDate,
         dropoffSlot,
     });
-    await sendAdminAlert('New trade submitted. Check the admin Trades tab.');
+    await notifyAdmin('New trade submitted. Check the admin Trades tab.');
     return ok(result, 201);
 });
